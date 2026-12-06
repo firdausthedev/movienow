@@ -9,7 +9,7 @@ import { Suspense } from "react";
 const primary = Merriweather_Sans({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-primary",
+  variable: "--font-merriweather",
 });
 
 export const metadata: Metadata = {

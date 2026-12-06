@@ -1,9 +1,7 @@
 "use client";
 
-import { useCallback } from "react";
 import { Movie } from "@/lib/types";
-import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { setQueryParam } from "@/lib/url";
 import StarRating from "../Rating/Star";
 import Image from "next/image";
 
@@ -17,29 +15,13 @@ const MovieCard = ({ movie }: { movie: Movie }) => {
       ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
       : null;
 
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
-  const createQueryString = useCallback(
-    (name: string, value: string) => {
-      const params = new URLSearchParams(searchParams!.toString());
-      params.set(name, value);
-
-      return params.toString();
-    },
-    [searchParams],
-  );
-
   return (
     <>
-      <Link
-        scroll={false}
-        href={
-          pathname + "?" + createQueryString("detail", `${movie.id.toString()}`)
-        }
+      <button
+        type="button"
+        onClick={() => setQueryParam("detail", movie.id.toString())}
         aria-label="movie"
-        className={`group relative h-40 w-full cursor-pointer overflow-hidden rounded-md 
-        ${!backdrop && "bg-gray/25"}`}
+        className={`group relative h-40 w-full cursor-pointer overflow-hidden rounded-md ${!backdrop && "bg-gray/25"}`}
       >
         {backdrop && (
           <Image
@@ -53,9 +35,9 @@ const MovieCard = ({ movie }: { movie: Movie }) => {
         )}
 
         <div
-          className={`absolute bottom-0  size-full flex-col gap-2 bg-black/40  p-4 text-start group-hover:flex ${!backdrop ? "flex" : "hidden"}`}
+          className={`absolute bottom-0 size-full flex-col gap-2 bg-black/40 p-4 text-start group-hover:flex ${!backdrop ? "flex" : "hidden"}`}
         >
-          <h3 className="text-semiXl font-bold leading-none">
+          <h3 className="text-semiXl leading-none font-bold">
             {movie.title}{" "}
             {movie.release_date && (
               <span>({movie.release_date.split("-")[0]})</span>
@@ -71,7 +53,7 @@ const MovieCard = ({ movie }: { movie: Movie }) => {
             <p className="text-xs text-white">{shortedOverview}</p>
           </div>
         </div>
-      </Link>
+      </button>
     </>
   );
 };

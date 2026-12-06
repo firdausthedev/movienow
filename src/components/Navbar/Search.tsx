@@ -5,16 +5,15 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Suspense, useRef } from "react";
 
 export function SearchCheckbox() {
-  /* eslint-disable jsx-a11y/label-has-associated-control */
   return (
     <>
       <label
         htmlFor="search"
-        className="peer relative size-12 cursor-pointer text-gray hover:bg-darkBlue focus:bg-darkBlue has-[:checked]:bg-darkBlue"
+        className="peer relative size-12 cursor-pointer text-gray hover:bg-darkBlue focus:bg-darkBlue has-checked:bg-darkBlue"
       >
         <input type="checkbox" id="search" className="peer hidden" />
         <FaMagnifyingGlass className="absolute inset-0 m-auto size-full p-3 peer-checked:hidden" />
-        <FaXmark className="absolute inset-0 m-auto hidden size-full p-3 peer-checked:flex " />
+        <FaXmark className="absolute inset-0 m-auto hidden size-full p-3 peer-checked:flex" />
       </label>
       <Suspense>
         <SearchBox />
@@ -33,12 +32,12 @@ function SearchBox() {
     router.push(`/search${query}`);
   }
   return (
-    <div className="absolute left-0 top-12 z-10 hidden w-full rounded-sm bg-darkBlue p-7 peer-has-[:checked]:block">
+    <div className="absolute top-12 left-0 z-10 hidden w-full rounded-xs bg-darkBlue p-7 peer-has-checked:block">
       <div className="relative">
         <input
           type="text"
           autoComplete="off"
-          className="h-16 w-full rounded-md border-none bg-charcoal pl-12 pr-6 font-semibold text-white md:h-20 md:pl-16 md:text-xl "
+          className="h-16 w-full rounded-md border-none bg-charcoal pr-6 pl-12 font-semibold text-white md:h-20 md:pl-16 md:text-xl"
           placeholder="Search"
           ref={inputRef}
           onKeyUp={(e) => {

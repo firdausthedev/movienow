@@ -1,7 +1,6 @@
 import {
   Detail,
   GenreResponse,
-  Movie,
   MovieCredits,
   MoviesResponse,
   SortSelection,
@@ -9,14 +8,23 @@ import {
 
 const API = `&api_key=${process.env.TMDB_API_KEY}`;
 const DEFAULT_SORT = "&sort_by=popularity.desc";
+// Cache TMDB responses on the server so repeat visits don't re-fetch
+const HOUR = { next: { revalidate: 3600 } };
+const DAY = { next: { revalidate: 86400 } };
+
 const FILTER = "&include_adult=false&include_video=false&language=en-US&";
 
 export const getGenres = async () => {
-  const res = await fetch(
-    `https://api.themoviedb.org/3/genre/movie/list?${API}`,
-  );
-  const data = await res.json();
-  return data as GenreResponse;
+  try {
+    const res = await fetch(
+      `https://api.themoviedb.org/3/genre/movie/list?${API}`,
+      DAY,
+    );
+    const data = await res.json();
+    return { genres: data.genres ?? [] } as GenreResponse;
+  } catch {
+    return { genres: [] } as GenreResponse;
+  }
 };
 
 export const getMovies = async (
@@ -42,6 +50,7 @@ export const getMovies = async (
 
   const res = await fetch(
     `https://api.themoviedb.org/3/discover/movie?page=${page + FILTER + sort + genres + API}`,
+    HOUR,
   );
   const data = await res.json();
   return data as MoviesResponse;
@@ -51,6 +60,7 @@ export const getMoviesCarousel = async (genre: string) => {
   const genres = genre ? `&with_genres=${genre}` : "";
   const res = await fetch(
     `https://api.themoviedb.org/3/discover/movie?page=1${FILTER + DEFAULT_SORT + genres + API}`,
+    HOUR,
   );
   const data: MoviesResponse = await res.json();
   return data.results.slice(0, 4);
@@ -61,6 +71,7 @@ export const getSearch = async (query: string, page: string) => {
 
   const res = await fetch(
     `https://api.themoviedb.org/3/search/movie?query=${query + pageQuery + FILTER + API}`,
+    HOUR,
   );
   const data = await res.json();
   return data as MoviesResponse;
@@ -69,6 +80,7 @@ export const getSearch = async (query: string, page: string) => {
 export const getDetail = async (id: string) => {
   const res = await fetch(
     `https://api.themoviedb.org/3/movie/${id}?${API}&append_to_response=credits,videos,recommendations`,
+    DAY,
   );
   const data = await res.json();
   return data as Detail;
@@ -78,21 +90,8 @@ export const getMoviesByPersonId = async (id: string, page: string = "1") => {
   const pageQuery = `&page=${page}`;
   const res = await fetch(
     `https://api.themoviedb.org/3/person/${id}/movie_credits?${API + pageQuery + FILTER}`,
+    DAY,
   );
   const data = await res.json();
   return data as MovieCredits;
-};
-
-export const getSavedMovies = () => {
-  try {
-    const savedMovies = localStorage.getItem("savedMovies");
-    if (savedMovies) {
-      return JSON.parse(savedMovies) as Movie[];
-    } else {
-      return null;
-    }
-  } catch (error) {
-    console.error("Error parsing saved movies:", error);
-    return null;
-  }
 };

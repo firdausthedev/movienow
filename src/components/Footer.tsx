@@ -4,7 +4,7 @@ export default function Footer() {
   return (
     <footer className="container flex items-center justify-between border-t py-6 text-white">
       <p className="text-xs md:text-sm">
-        © 2024. Made with ☕ by firdausthedev.{" "}
+        © {new Date().getFullYear()}. Made with ☕ by firdausthedev.{" "}
       </p>
       <a
         aria-label="github"

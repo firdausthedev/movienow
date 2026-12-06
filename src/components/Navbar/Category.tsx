@@ -10,14 +10,13 @@ export function DropDownToggler() {
       tabIndex={0}
       aria-label="categories dropdown"
       data-dropdown-toggle="dropdown"
-      className="group mr-10 flex h-full cursor-pointer list-none items-center justify-center px-4 text-semiXl font-medium
-         text-gray transition duration-150 hover:bg-darkBlue hover:text-white focus:bg-darkBlue focus:text-white"
+      className="group mr-10 flex h-full cursor-pointer list-none items-center justify-center px-4 text-semiXl font-medium text-gray transition duration-150 hover:bg-darkBlue hover:text-white focus:bg-darkBlue focus:text-white"
     >
       Categories{" "}
-      <FaAngleDown className="ml-2 mt-1 inline transition duration-300 group-hover:rotate-180 group-focus:rotate-180" />
+      <FaAngleDown className="mt-1 ml-2 inline transition duration-300 group-hover:rotate-180 group-focus:rotate-180" />
       <Suspense
         fallback={
-          <div className="absolute left-0 top-12 z-20 hidden w-full flex-col items-center rounded-sm bg-darkBlue p-10 text-gray group-hover:flex group-focus:flex">
+          <div className="absolute top-12 left-0 z-20 hidden w-full flex-col items-center rounded-xs bg-darkBlue p-10 text-gray group-hover:flex group-focus:flex">
             <p>Loading...</p>
           </div>
         }
@@ -34,7 +33,7 @@ export async function DropDown() {
     <div
       id="dropdown"
       role="list"
-      className="absolute left-0 top-12 z-20 hidden w-full flex-col items-center rounded-sm bg-darkBlue p-10 text-gray group-hover:flex group-focus:flex"
+      className="absolute top-12 left-0 z-20 hidden w-full flex-col items-center rounded-xs bg-darkBlue p-10 text-gray group-hover:flex group-focus:flex"
     >
       <div className="mx-auto">
         <h2 className="text-xl text-white">Genre</h2>

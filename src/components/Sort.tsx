@@ -2,23 +2,17 @@
 
 import { FaAngleDown } from "react-icons/fa6";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { SortSelection } from "@/lib/types";
 
 export function Sort() {
-  const { replace } = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const sort = searchParams?.get("sort");
+  const [sort, setSort] = useState(false);
   const select = searchParams?.get("select") ?? SortSelection.Popularity;
 
   function handleSortClick() {
-    const params = new URLSearchParams(searchParams!);
-    if (!sort) {
-      params.set("sort", "true");
-    } else {
-      params.delete("sort");
-    }
-    replace(`${pathname}?${params.toString()}`, { scroll: false });
+    setSort((open) => !open);
   }
   if (pathname !== "/") {
     return null;
@@ -38,7 +32,7 @@ export function Sort() {
       </button>
       <div
         id="dropdown"
-        className={`absolute z-10 mt-3 w-36 divide-y rounded-lg bg-slate-800 shadow ${sort ? "block" : "hidden"}`}
+        className={`absolute z-10 mt-3 w-36 divide-y rounded-lg bg-slate-800 shadow-sm ${sort ? "block" : "hidden"}`}
       >
         <ul
           className="py-2 text-sm"
@@ -46,16 +40,36 @@ export function Sort() {
           role="menu"
           aria-orientation="vertical"
         >
-          <Selection id="sort-menu-item-0" value={SortSelection.Popularity} />
-          <Selection id="sort-menu-item-1" value={SortSelection.Recent} />
-          <Selection id="sort-menu-item-2" value={SortSelection.Rating} />
+          <Selection
+            id="sort-menu-item-0"
+            value={SortSelection.Popularity}
+            onDone={() => setSort(false)}
+          />
+          <Selection
+            id="sort-menu-item-1"
+            value={SortSelection.Recent}
+            onDone={() => setSort(false)}
+          />
+          <Selection
+            id="sort-menu-item-2"
+            value={SortSelection.Rating}
+            onDone={() => setSort(false)}
+          />
         </ul>
       </div>
     </div>
   );
 }
 
-function Selection({ value, id }: { value: string; id: string }) {
+function Selection({
+  value,
+  id,
+  onDone,
+}: {
+  value: string;
+  id: string;
+  onDone: () => void;
+}) {
   const { replace } = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -63,7 +77,7 @@ function Selection({ value, id }: { value: string; id: string }) {
   function handleSelectClick() {
     const params = new URLSearchParams(searchParams!);
     params.set("select", value);
-    params.delete("sort");
+    onDone();
 
     replace(`${pathname}?${params.toString()}`, { scroll: false });
   }

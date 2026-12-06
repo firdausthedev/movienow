@@ -132,7 +132,7 @@ function Trailer({ video }: { video: Video }) {
       target="_blank"
       rel="noreferrer"
       href={link}
-      className="flex w-fit items-center justify-center gap-2 border border-white p-2 text-xs transition-colors duration-150  hover:border-gray hover:text-gray"
+      className="flex w-fit items-center justify-center gap-2 border border-white p-2 text-xs transition-colors duration-150 hover:border-gray hover:text-gray"
     >
       <FaPlay /> Trailer
     </a>

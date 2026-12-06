@@ -2,50 +2,55 @@
 
 import { useEffect, useState } from "react";
 import { FaXmark } from "react-icons/fa6";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { setQueryParam } from "@/lib/url";
 import { Detail } from "@/lib/types";
 import DetailSkeleton from "../Skeleton/Skeleton";
 import { Content } from "./Content";
 
+type Result = { id: string; movie: Detail | null; error: string };
+
 export default function DetailModal() {
-  const [movie, setMovie] = useState<Detail | null>(null);
-  const [error, setError] = useState("");
-  const { replace } = useRouter();
-  const pathname = usePathname();
+  // The last fetched movie, tagged with its id. While it doesn't match the
+  // id in the URL we're still loading, so no state reset is needed.
+  const [result, setResult] = useState<Result | null>(null);
   const searchParams = useSearchParams();
   const detail = searchParams?.get("detail");
 
   useEffect(() => {
-    async function fetchMovie() {
+    if (!detail) return;
+    let ignore = false;
+    async function fetchMovie(id: string) {
+      let next: Result;
       try {
-        const res = await fetch(`/api/detail/${detail}`);
+        const res = await fetch(`/api/detail/${id}`);
         const movie = await res.json();
-        if (movie.status_code !== 34) {
-          setMovie(movie);
-        } else {
-          setError("Failed to fetch movie.");
-        }
-      } catch (error) {
-        setError("Something went wrong");
+        next =
+          res.ok && movie.status_code !== 34
+            ? { id, movie, error: "" }
+            : { id, movie: null, error: "Failed to fetch movie." };
+      } catch {
+        next = { id, movie: null, error: "Something went wrong" };
       }
+      if (!ignore) setResult(next);
     }
-    if (detail) {
-      setMovie(null);
-      setError("");
-      fetchMovie();
-    }
+    fetchMovie(detail);
+    return () => {
+      ignore = true;
+    };
   }, [detail]);
 
   if (!detail) {
     return null;
   }
-  if (!movie && !error) {
+  if (!result || result.id !== detail) {
     return <DetailSkeleton />;
   }
+  const { movie, error } = result;
   return (
     <div
       aria-label="modal"
-      className="fixed inset-0 z-40 flex size-full items-center justify-center bg-slate-800/15 px-5 shadow-md backdrop-blur-sm md:px-0 "
+      className="fixed inset-0 z-40 flex size-full items-center justify-center bg-slate-800/15 px-5 shadow-md backdrop-blur-xs md:px-0"
     >
       <div
         aria-label="modal-content"
@@ -54,9 +59,7 @@ export default function DetailModal() {
         <div className="flex justify-end">
           <button
             onClick={() => {
-              const params = new URLSearchParams(searchParams!);
-              params.delete("detail");
-              replace(`${pathname}?${params.toString()}`, { scroll: false });
+              setQueryParam("detail", null, "replace");
             }}
             aria-label="close-modal"
             className="flex w-fit rounded-full p-3 transition-colors duration-200 ease-in-out hover:bg-white/70"

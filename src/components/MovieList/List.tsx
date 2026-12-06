@@ -3,7 +3,7 @@ import MovieCard from "./Card";
 import { MoviesResponse } from "@/lib/types";
 import PaginateBtn from "./Pagination";
 
-async function MovieList({
+function MovieList({
   page,
   movies,
   heading,

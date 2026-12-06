@@ -39,6 +39,7 @@ export default function PaginateBtn({
     <Link
       scroll={false}
       replace
+      prefetch={false}
       href={
         pathname +
         "?" +

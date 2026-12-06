@@ -27,13 +27,14 @@ function MoviesByActor({ movies, name }: { movies: Movie[]; name: string }) {
 export default async function Search({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | undefined };
+  searchParams: Promise<{ [key: string]: string | undefined }>;
 }) {
-  const search = searchParams["query"] ?? "";
-  const pageNumber = searchParams["page"] ?? "1";
-  const person = searchParams["person"] ?? "";
-  const name = searchParams["name"] ?? "";
-  const roleOption = searchParams["role"] ?? "";
+  const params = await searchParams;
+  const search = params["query"] ?? "";
+  const pageNumber = params["page"] ?? "1";
+  const person = params["person"] ?? "";
+  const name = params["name"] ?? "";
+  const roleOption = params["role"] ?? "";
 
   let movies;
 

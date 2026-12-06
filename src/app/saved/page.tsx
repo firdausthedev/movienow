@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import MovieCard from "@/components/MovieList/Card";
 import {
   EmptyListMessage,
@@ -8,28 +7,11 @@ import {
   ListHeading,
 } from "@/components/MovieList/List";
 import { MovieListSkeleton } from "@/components/Skeleton/Skeleton";
-import { getSavedMovies } from "@/lib/actions";
-import { Movie } from "@/lib/types";
+import { useSavedMovies } from "@/lib/saved";
 
-export default function Saved({
-  searchParams,
-}: {
-  searchParams: { [key: string]: string | undefined };
-}) {
-  const [movies, setMovies] = useState<Movie[] | null>(null);
-
-  useEffect(() => {
-    try {
-      const savedMovies = getSavedMovies();
-      if (savedMovies) {
-        setMovies(savedMovies);
-      } else {
-        setMovies([]);
-      }
-    } catch (error) {
-      console.error("Error fetching saved movies:", error);
-    }
-  }, [searchParams]);
+export default function Saved() {
+  // Updates by itself when a movie is saved/un-saved in the detail modal.
+  const movies = useSavedMovies();
 
   if (!movies) {
     return (
